@@ -1,0 +1,2704 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Transformada Discreta de Fourier (DFT)</title>
+
+  <!-- Estilos de Reveal.js -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/theme/night.min.css">
+
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --border-subtle: rgba(148, 163, 184, 0.18);
+      --accent-cyan: #38bdf8;
+      --accent-teal: #2dd4bf;
+      --accent-orange: #fb923c;
+      --accent-purple: #a78bfa;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    .reveal-viewport {
+      background: radial-gradient(circle at top center, #1e293b 0%, var(--bg-dark) 75%) !important;
+    }
+
+    .reveal {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+    }
+
+    .reveal h1, .reveal h2, .reveal h3, .reveal h4 {
+      text-transform: none;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .reveal section {
+      padding: 0 !important;
+    }
+
+    .slide-header {
+      text-align: left;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .slide-header h2 {
+      font-size: 0.94em;
+      margin: 0;
+      color: #ffffff;
+    }
+
+    .slide-header span {
+      font-size: 0.39em;
+      color: var(--accent-teal);
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .sim-box {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 14px 10px;
+      margin: 28px auto;
+      max-width: 880px;
+    }
+
+    .agenda-minimal {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 22px;
+      font-size: 0.46em;
+      color: var(--text-muted);
+      letter-spacing: 0.3px;
+    }
+
+    .agenda-minimal span {
+      color: #cbd5e1;
+      font-weight: 500;
+    }
+
+    .agenda-dot {
+      color: #475569 !important;
+    }
+
+    /* Estilos Diapositiva 2: Definición */
+    .eq-grid-compact {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .clean-panel {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 8px 14px;
+      text-align: center;
+    }
+
+    .panel-label {
+      font-size: 0.34em;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 0;
+      display: block;
+    }
+
+    .eq-math-compact {
+      font-size: 0.56em;
+      margin: 0;
+    }
+
+    .vars-strip-compact {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      background: rgba(30, 41, 59, 0.4);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 5px 12px;
+      margin-bottom: 10px;
+      font-size: 0.38em;
+      color: #cbd5e1;
+    }
+
+    .vars-strip-compact strong {
+      color: var(--accent-cyan);
+    }
+
+    .control-bar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.40em;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    .control-bar input[type="range"] {
+      accent-color: var(--accent-teal);
+      cursor: pointer;
+      width: 160px;
+    }
+
+    #lblKDef {
+      display: inline-block;
+      width: 48px;
+      text-align: left;
+    }
+
+    #statusKDef {
+      display: inline-block;
+      width: 280px;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    /* Estilos Diapositivas 3 y 4: Propiedades */
+    .prop-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .prop-card {
+      background: rgba(15, 23, 42, 0.68);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 12px 16px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .prop-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      min-height: 30px;
+      margin-bottom: 8px;
+    }
+
+    .prop-title h3 {
+      font-size: 0.58em;
+      margin: 0;
+      white-space: nowrap;
+    }
+
+    .prop-formula {
+      font-size: 0.39em;
+      background: rgba(30, 41, 59, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      padding: 4px 8px;
+      border-radius: 6px;
+      color: #e2e8f0;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .prop-desc {
+      font-size: 0.40em;
+      line-height: 1.38;
+      color: #cbd5e1;
+      margin: 0 0 8px 0;
+      min-height: 44px;
+    }
+
+    .prop-app {
+      font-size: 0.37em;
+      line-height: 1.35;
+      color: var(--text-muted);
+      background: rgba(30, 41, 59, 0.38);
+      border-left: 2px solid var(--accent-teal);
+      padding: 6px 9px;
+      margin-bottom: 10px;
+      border-radius: 0 6px 6px 0;
+    }
+
+    .mini-controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      height: 26px;
+      font-size: 0.38em;
+      margin-bottom: 6px;
+      color: #cbd5e1;
+    }
+
+    .mini-btn {
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid var(--border-subtle);
+      color: #cbd5e1;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 0.95em;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .mini-btn.active {
+      background: rgba(45, 212, 191, 0.2);
+      border-color: var(--accent-teal);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    #lblShiftM {
+      display: inline-block;
+      width: 44px;
+      text-align: left;
+    }
+
+    /* Estilos Diapositiva 5: Relación DTFT vs DFT */
+    .dtft-compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 10px;
+    }
+
+    .dtft-card {
+      background: rgba(15, 23, 42, 0.68);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 10px 14px;
+      text-align: left;
+    }
+
+    .dtft-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .dtft-card-head strong {
+      font-size: 0.50em;
+    }
+
+    .dtft-badge {
+      font-size: 0.34em;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .dtft-eq {
+      font-size: 0.52em;
+      text-align: center;
+      background: rgba(30, 41, 59, 0.45);
+      border-radius: 6px;
+      padding: 4px 0;
+      margin-bottom: 6px;
+    }
+
+    .dtft-card p {
+      font-size: 0.38em;
+      line-height: 1.35;
+      color: #cbd5e1;
+      margin: 0;
+    }
+
+    .bridge-strip {
+      background: rgba(30, 41, 59, 0.45);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 5px 14px;
+      margin-bottom: 10px;
+      font-size: 0.39em;
+      color: #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    #lblNDtft {
+      display: inline-block;
+      width: 56px;
+      text-align: left;
+    }
+
+    #lblResDtft {
+      display: inline-block;
+      width: 245px;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    /* Estilos Diapositiva 6: Teoría detallada de Coeficientes */
+    .coef-detail-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      align-items: stretch;
+      margin-bottom: 10px;
+    }
+
+    .coef-detail-card {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 12px 14px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .coef-detail-card h3 {
+      font-size: 0.52em;
+      margin: 0 0 8px 0;
+    }
+
+    .coef-formula-box {
+      background: rgba(30, 41, 59, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 8px;
+      padding: 8px 6px;
+      text-align: center;
+      font-size: 0.48em;
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 9px;
+    }
+
+    .coef-block {
+      font-size: 0.36em;
+      line-height: 1.38;
+      color: #cbd5e1;
+      margin-bottom: 8px;
+    }
+
+    .coef-example {
+      background: rgba(30, 41, 59, 0.42);
+      border-radius: 6px;
+      padding: 7px 9px;
+      font-size: 0.35em;
+      line-height: 1.35;
+      color: #e2e8f0;
+      margin-bottom: 8px;
+    }
+
+    .coef-where {
+      font-size: 0.35em;
+      line-height: 1.35;
+      padding: 6px 9px;
+      border-radius: 6px;
+      font-weight: 500;
+    }
+
+    .coef-footer-note {
+      background: rgba(30, 41, 59, 0.45);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 0.37em;
+      color: #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Estilos Diapositiva 7: Simulación Coeficientes */
+    .sim-split-grid {
+      display: grid;
+      grid-template-columns: 0.36fr 0.64fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .example-sidebar {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border-subtle);
+      border-top: 3px solid var(--accent-teal);
+      border-radius: 12px;
+      padding: 12px 14px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .example-sidebar h3 {
+      font-size: 0.50em;
+      color: var(--accent-teal);
+      margin: 0 0 6px 0;
+    }
+
+    .ex-eq {
+      background: rgba(30, 41, 59, 0.6);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 0.38em;
+      text-align: center;
+      margin-bottom: 8px;
+      color: #f8fafc;
+    }
+
+    .ex-step {
+      font-size: 0.35em;
+      line-height: 1.38;
+      color: #cbd5e1;
+      margin-bottom: 7px;
+      padding-left: 8px;
+      border-left: 2px solid rgba(148, 163, 184, 0.3);
+    }
+
+    .ex-highlight {
+      background: rgba(251, 146, 60, 0.12);
+      border: 1px solid rgba(251, 146, 60, 0.35);
+      border-radius: 6px;
+      padding: 7px 9px;
+      font-size: 0.34em;
+      line-height: 1.35;
+      color: #fed7aa;
+    }
+
+    .sim-main-panel {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    #lblCoefK {
+      display: inline-block;
+      width: 44px;
+      text-align: left;
+    }
+
+    #lblCoefPhase {
+      display: inline-block;
+      width: 50px;
+      text-align: left;
+    }
+
+    /* Estilos Diapositiva 8: Fundamentos Demodulación OFDM */
+    .ofdm-steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 12px;
+      align-items: stretch;
+    }
+
+    .ofdm-stage-card {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 11px 14px;
+      text-align: left;
+    }
+
+    .ofdm-stage-card strong {
+      font-size: 0.48em;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .ofdm-stage-card p {
+      font-size: 0.38em;
+      line-height: 1.42;
+      color: #cbd5e1;
+      margin: 0;
+    }
+
+    /* ========================================================= */
+    /* ESTILOS DIAPOSITIVAS 9 Y 10: PROBLEMA RESUELTO ORDENADO   */
+    /* ========================================================= */
+    .problem-banner {
+      background: rgba(30, 41, 59, 0.55);
+      border: 1px solid var(--border-subtle);
+      border-left: 4px solid var(--accent-cyan);
+      border-radius: 8px;
+      padding: 9px 14px;
+      text-align: left;
+      font-size: 0.39em;
+      line-height: 1.45;
+      color: #e2e8f0;
+      margin-bottom: 12px;
+    }
+
+    .prob-part1-grid {
+      display: grid;
+      grid-template-columns: 0.47fr 0.53fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .prob-card-clean {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 12px 15px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .prob-card-clean h3 {
+      font-size: 0.50em;
+      margin: 0 0 8px 0;
+    }
+
+    .sample-table-clean {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.37em;
+      text-align: center;
+      color: #cbd5e1;
+    }
+
+    .sample-table-clean th {
+      background: rgba(30, 41, 59, 0.92);
+      color: var(--accent-cyan);
+      padding: 6px 4px;
+      border-bottom: 1px solid var(--border-subtle);
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    .sample-table-clean td {
+      padding: 5.5px 4px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+      white-space: nowrap;
+    }
+
+    /* Diapositiva 10: Diseño súper ordenado y espaciado */
+    .prob-part2-grid {
+      display: grid;
+      grid-template-columns: 1.04fr 0.96fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .calc-block {
+      background: rgba(30, 41, 59, 0.46);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 9px;
+      padding: 10px 14px;
+      margin-bottom: 10px;
+    }
+
+    .calc-block-title {
+      font-size: 0.42em;
+      font-weight: 700;
+      margin-bottom: 7px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .calc-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      font-size: 0.37em;
+      line-height: 1.65;
+      color: #e2e8f0;
+    }
+
+    .calc-list li {
+      margin-bottom: 4px;
+    }
+
+    .calc-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    .calc-highlight-pill {
+      display: inline-block;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 5px;
+      padding: 1px 7px;
+      font-weight: 600;
+    }
+
+    .result-summary-box {
+      background: rgba(45, 212, 191, 0.14);
+      border: 1px solid rgba(45, 212, 191, 0.4);
+      border-radius: 9px;
+      padding: 10px 14px;
+      font-size: 0.38em;
+      line-height: 1.48;
+      color: #ccfbf1;
+    }
+
+    /* Estilos Diapositiva 11: Simulador Interactivo OFDM */
+    .sim-intro-banner {
+      background: rgba(45, 212, 191, 0.12);
+      border: 1px solid rgba(45, 212, 191, 0.35);
+      border-radius: 8px;
+      padding: 7px 14px;
+      margin-bottom: 8px;
+      font-size: 0.39em;
+      color: #e2e8f0;
+      text-align: center;
+    }
+
+    .ofdm-sim-controls {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: rgba(30, 41, 59, 0.45);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 6px 12px;
+      margin-bottom: 8px;
+      font-size: 0.38em;
+      color: #cbd5e1;
+    }
+
+    .ofdm-sim-controls label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    #lblOfdmPh2 {
+      display: inline-block;
+      width: 38px;
+      text-align: left;
+    }
+
+    #lblOfdmNoise {
+      display: inline-block;
+      width: 42px;
+      text-align: left;
+    }
+
+    /* Estilos Diapositiva 12: Cierre */
+    .closing-card {
+      background: rgba(15, 23, 42, 0.68);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 28px 34px;
+      max-width: 820px;
+      margin: 24px auto;
+    }
+
+    .closing-pills {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .closing-pill {
+      background: rgba(30, 41, 59, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.38em;
+      color: #cbd5e1;
+    }
+
+    canvas {
+      display: block;
+      margin: 0 auto;
+    }
+  </style>
+</head>
+<body>
+
+<div class="reveal">
+  <div class="slides">
+
+    <!-- ========================================================= -->
+    <!-- DIAPOSITIVA 1: PORTADA SOBRIA Y MINIMALISTA               -->
+    <!-- ========================================================= -->
+    <section>
+      <h1 style="font-size: 1.75em; margin: 0 0 10px 0; color: #ffffff;">
+        Transformada Discreta de Fourier (DFT)
+      </h1>
+      
+      <p style="font-size: 0.54em; color: var(--text-muted); margin: 0 auto;">
+        Análisis espectral en tiempo discreto y aplicación en telecomunicaciones
+      </p>
+
+      <div class="sim-box">
+        <canvas id="canvasPortadaDFT" width="860" height="210"></canvas>
+      </div>
+
+      <div class="agenda-minimal">
+        <span>1. Definición</span>
+        <span class="agenda-dot">•</span>
+        <span>2. Propiedades</span>
+        <span class="agenda-dot">•</span>
+        <span>3. Relación con la DTFT</span>
+        <span class="agenda-dot">•</span>
+        <span>4. Interpretación de coeficientes</span>
+        <span class="agenda-dot">•</span>
+        <span>5. Ejemplo y simulación (OFDM)</span>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- DIAPOSITIVA 2: DEFINICIÓN MATEMÁTICA (SIMULACIÓN GRANDE)  -->
+    <!-- ========================================================= -->
+    <section>
+      <div class="slide-header">
+        <h2>Definición Matemática</h2>
+        <span>01 · Fundamentos</span>
+      </div>
+
+      <p style="font-size: 0.43em; color: #cbd5e1; text-align: left; margin: 0 0 8px 0;">
+        Convierte una señal discreta de $N$ muestras en el tiempo ($x[n]$) en sus componentes de frecuencia ($X[k]$) mediante correlación con sinusoides complejas.
+      </p>
+
+      <div class="eq-grid-compact">
+        <div class="clean-panel" style="border-top: 2px solid var(--accent-teal);">
+          <span class="panel-label" style="color: var(--accent-teal);">Análisis (DFT)</span>
+          <div class="eq-math-compact">
+            $$X[k] = \sum_{n=0}^{N-1} x[n]\, e^{-j\frac{2\pi}{N}kn}$$
+          </div>
+        </div>
+
+        <div class="clean-panel" style="border-top: 2px solid var(--accent-cyan);">
+          <span class="panel-label" style="color: var(--accent-cyan);">Síntesis (IDFT)</span>
+          <div class="eq-math-compact">
+            $$x[n] = \frac{1}{N} \sum_{k=0}^{N-1} X[k]\, e^{j\frac{2\pi}{N}kn}$$
+          </div>
+        </div>
+      </div>
+
+      <div class="vars-strip-compact">
+        <span><strong>$x[n]$:</strong> Señal discreta en el tiempo</span>
+        <span><strong>$X[k]$:</strong> Coeficiente espectral complejo</span>
+        <span><strong>$N$:</strong> Número total de muestras</span>
+      </div>
+
+      <div class="clean-panel" style="padding: 12px 14px;">
+        <div class="control-bar">
+          <span>Índice evaluado: <strong id="lblKDef" style="color: var(--accent-orange);">k = 2</strong></span>
+          <input type="range" id="sliderKDef" min="0" max="7" step="1" value="2">
+          <span id="statusKDef" style="color: var(--accent-teal); font-weight: 600;">Coincidencia en k = 2 · |X[2]| = 8</span>
+        </div>
+        <canvas id="canvasDefCorr" width="960" height="255"></canvas>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- DIAPOSITIVA 3: PROPIEDADES (1/2) LINEALIDAD Y DESPLAZAM.  -->
+    <!-- ========================================================= -->
+    <section>
+      <div class="slide-header">
+        <h2>Propiedades de la DFT (I)</h2>
+        <span>02 · Propiedades Espectrales</span>
+      </div>
+
+      <div class="prop-grid-2">
+        <div class="prop-card" style="border-top: 3px solid var(--accent-cyan);">
+          <div>
+            <div class="prop-title">
+              <h3 style="color: var(--accent-cyan);">1. Linealidad</h3>
+              <span class="prop-formula">$a x_1[n] + b x_2[n] \leftrightarrow a X_1[k] + b X_2[k]$</span>
+            </div>
+            <p class="prop-desc">
+              La DFT de una combinación lineal de señales equivale a la suma directa de sus espectros individuales calculados por separado.
+            </p>
+            <div class="prop-app">
+              <strong style="color: #e2e8f0;">Aplicación:</strong> En sistemas multicanal (FDM/OFDM), el espectro recibido es la superposición exacta de cada portadora transmitida.
+            </div>
+          </div>
+
+          <div>
+            <div class="mini-controls">
+              <button id="btnLin1" class="mini-btn active">Portadora k=2</button>
+              <button id="btnLin2" class="mini-btn active">Portadora k=5</button>
+            </div>
+            <canvas id="canvasPropLin" width="460" height="225"></canvas>
+          </div>
+        </div>
+
+        <div class="prop-card" style="border-top: 3px solid var(--accent-orange);">
+          <div>
+            <div class="prop-title">
+              <h3 style="color: var(--accent-orange);">2. Desplazamiento</h3>
+              <span class="prop-formula">$x[(n - m)_N] \leftrightarrow X[k]\, e^{-j\frac{2\pi}{N}km}$</span>
+            </div>
+            <p class="prop-desc">
+              Desplazar circularmente una señal $m$ muestras no altera su espectro de <strong>magnitud</strong> $|X[k]|$; únicamente introduce un giro lineal en su <strong>fase</strong>.
+            </p>
+            <div class="prop-app" style="border-left-color: var(--accent-orange);">
+              <strong style="color: #e2e8f0;">Aplicación:</strong> El retardo de propagación en un enlace inalámbrico conserva intacta la distribución de potencia por frecuencia.
+            </div>
+          </div>
+
+          <div>
+            <div class="mini-controls">
+              <span>Retardo circular <strong id="lblShiftM" style="color: var(--accent-orange);">m = 0</strong></span>
+              <input type="range" id="sliderShiftM" min="0" max="15" step="1" value="0" style="accent-color: var(--accent-orange); width: 140px; cursor: pointer;">
+            </div>
+            <canvas id="canvasPropShift" width="460" height="225"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- DIAPOSITIVA 4: PROPIEDADES (2/2) SIMETRÍA Y REVERSIBILID. -->
+    <!-- ========================================================= -->
+    <section>
+      <div class="slide-header">
+        <h2>Propiedades de la DFT (II)</h2>
+        <span>02 · Propiedades Espectrales</span>
+      </div>
+
+      <div class="prop-grid-2">
+        <div class="prop-card" style="border-top: 3px solid var(--accent-teal);">
+          <div>
+            <div class="prop-title">
+              <h3 style="color: var(--accent-teal);">3. Simetría Conjugada</h3>
+              <span class="prop-formula">$X[N - k] = X^*[k]$</span>
+            </div>
+            <p class="prop-desc">
+              Para toda señal real $x[n] \in \mathbb{R}$, la segunda mitad del espectro ($k > N/2$) es el reflejo conjugado exacto de la primera mitad ($|X[k]| = |X[N-k]|$).
+            </p>
+            <div class="prop-app">
+              <strong style="color: #e2e8f0;">Aplicación:</strong> Los procesadores DSP solo calculan los primeros $N/2 + 1$ coeficientes, reduciendo un <strong>50 % el costo computacional</strong>.
+            </div>
+          </div>
+
+          <div>
+            <canvas id="canvasPropSym" width="460" height="250"></canvas>
+          </div>
+        </div>
+
+        <div class="prop-card" style="border-top: 3px solid var(--accent-cyan);">
+          <div>
+            <div class="prop-title">
+              <h3 style="color: var(--accent-cyan);">4. Reversibilidad (IDFT)</h3>
+              <span class="prop-formula">$x[n] \xrightarrow{\text{DFT}} X[k] \xrightarrow{\text{IDFT}} x[n]$</span>
+            </div>
+            <p class="prop-desc">
+              La transformación es biyectiva: a partir de los $N$ coeficientes espectrales $X[k]$ se reconstruye exactamente la secuencia temporal original sin pérdida de información.
+            </p>
+            <div class="prop-app">
+              <strong style="color: #e2e8f0;">Aplicación:</strong> Permite filtrar, ecualizar o comprimir una señal en frecuencia y sintetizarla nuevamente para transmisión (ej. modulador OFDM).
+            </div>
+          </div>
+
+          <div>
+            <canvas id="canvasPropRev" width="460" height="250"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- DIAPOSITIVA 5: RELACIÓN ENTRE LA DFT Y LA DTFT            -->
+    <!-- ========================================================= -->
+    <section>
+      <div class="slide-header">
+        <h2>Relación entre la DFT y la DTFT</h2>
+        <span>03 · Muestreo en Frecuencia</span>
+      </div>
+
+      <div class="dtft-compare-grid">
+        <div class="dtft-card" style="border-top: 2px solid var(--accent-cyan);">
+          <div class="dtft-card-head">
+            <strong style="color: var(--accent-cyan);">1. DTFT (Espectro Continuo)</strong>
+            <span class="dtft-badge" style="background: rgba(56, 189, 248, 0.15); color: var(--accent-cyan);">$\omega \in [0, 2\pi)$</span>
+          </div>
+          <div class="dtft-eq">
+            $$X(e^{j\omega}) = \sum_{n=0}^{N-1} x[n]\, e^{-j\omega n}$$
+          </div>
+          <p>Evalúa la señal sobre <strong>infinitas frecuencias continuas</strong> $\omega$, generando una envolvente espectral continua imposible de almacenar directamente en memoria digital.</p>
+        </div>
+
+        <div class="dtft-card" style="border-top: 2px solid var(--accent-teal);">
+          <div class="dtft-card-head">
+            <strong style="color: var(--accent-teal);">2. DFT (Espectro Discreto)</strong>
+            <span class="dtft-badge" style="background: rgba(45, 212, 191, 0.15); color: var(--accent-teal);">$k = 0, \dots, N-1$</span>
+          </div>
+          <div class="dtft-eq">
+            $$X[k] = X(e^{j\omega})\Big|_{\omega = \frac{2\pi}{N}k} = \sum_{n=0}^{N-1} x[n]\, e^{-j\frac{2\pi}{N}kn}$$
+          </div>
+          <p>Toma exactamente <strong>$N$ muestras equiespaciadas</strong> sobre la curva de la DTFT a intervalos $\Delta\omega = \frac{2\pi}{N}$ (o $\Delta f = \frac{f_s}{N}$ en Hz).</p>
+        </div>
+      </div>
+
+      <div class="bridge-strip">
+        <span><strong style="color: var(--accent-teal);">Conclusión operativa:</strong> La DFT es el muestreo uniforme en frecuencia de la DTFT.</span>
+        <span style="color: var(--accent-orange);">Resolución espectral: $\Delta f = \frac{f_s}{N}$</span>
+      </div>
+
+      <div class="clean-panel" style="padding: 10px 14px;">
+        <div class="control-bar">
+          <span>Puntos de la DFT: <strong id="lblNDtft" style="color: var(--accent-teal);">N = 14</strong></span>
+          <input type="range" id="sliderNDtft" min="8" max="32" step="2" value="14">
+          <span id="lblResDtft" style="color: var(--accent-cyan); font-weight: 600;">Espaciamiento Δf = fs / 14</span>
+        </div>
+        <canvas id="canvasDtftDft" width="960" height="215"></canvas>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- DIAPOSITIVA 6: INTERPRETACIÓN DE COEFICIENTES (1/2)       -->
+    <!-- ========================================================= -->
+    <section>
+      <div class="slide-header">
+        <h2>Interpretación de los Coeficientes $X[k]$ (I)</h2>
+        <span>04 · Significado Físico</span>
+      </div>
+
+      <p style="font-size: 0.40em; color: #cbd5e1; text-align: left; margin: 0 0 10px 0;">
+        La DFT entrega un arreglo de números complejos $X[k] = \text{Re}\{X[k]\} + j\,\text{Im}\{X[k]\}$. Para entender qué ocurre físicamente en la señal, extraemos tres parámetros de cada coeficiente:
+      </p>
+
+      <div class="coef-detail-grid">
+        <div class="coef-detail-card" style="border-top: 3px solid var(--accent-cyan);">
+          <div>
+            <h3 style="color: var(--accent-cyan);">1. Frecuencia Física ($f_k$)</h3>
+            <div class="coef-formula-box">
+              $$f_k = k \cdot \frac{f_s}{N} \quad [\text{Hz}]$$
+            </div>
+            <div class="coef-block">
+              <strong style="color: #ffffff;">¿Para qué sirve?</strong><br>
+              La DFT solo entrega índices enteros ($k = 0, 1, 2\dots$). Esta fórmula traduce cada índice a la frecuencia real en Hertz (Hz) que ocupa esa onda en el canal.
+            </div>
+            <div class="coef-example">
+              <strong style="color: var(--accent-cyan);">Ejemplo:</strong> Si muestreamos a $f_s = 1600\text{ Hz}$ con $N = 16$ puntos, cada paso vale $100\text{ Hz}$. El índice $k = 2$ corresponde a:<br>
+              $f_2 = 2 \cdot \frac{1600}{16} = \mathbf{200\text{ Hz}}$
+            </div>
+          </div>
+          <div class="coef-where" style="background: rgba(56, 189, 248, 0.14); color: var(--accent-cyan); border-left: 3px solid var(--accent-cyan);">
+            <strong>¿Dónde se ve en la gráfica?</strong><br>
+            En el <strong>Eje Horizontal (X)</strong> del espectro: indica la posición izquierda-derecha de cada barra.
+          </div>
+        </div>
+
+        <div class="coef-detail-card" style="border-top: 3px solid var(--accent-teal);">
+          <div>
+            <h3 style="color: var(--accent-teal);">2. Amplitud Real ($A_k$)</h3>
+            <div class="coef-formula-box">
+              $$A_k = \frac{2\,|X[k]|}{N} \qquad \left(0 < k < \frac{N}{2}\right)$$
+            </div>
+            <div class="coef-block">
+              <strong style="color: #ffffff;">¿Para qué sirve?</strong><br>
+              El módulo $|X[k]| = \sqrt{\text{Re}^2 + \text{Im}^2}$ crece proporcionalmente con $N$. Dividir entre $N/2$ elimina esa escala matemática y recupera los <strong>voltios reales</strong> de la señal.
+            </div>
+            <div class="coef-example">
+              <strong style="color: var(--accent-teal);">Ejemplo:</strong> Si en $k = 2$ la DFT arroja $|X[2]| = 32$ con $N = 16$, la amplitud física de esa onda es:<br>
+              $A_2 = \frac{2 \cdot 32}{16} = \mathbf{4.0\text{ V}}$
+            </div>
+          </div>
+          <div class="coef-where" style="background: rgba(45, 212, 191, 0.14); color: var(--accent-teal); border-left: 3px solid var(--accent-teal);">
+            <strong>¿Dónde se ve en la gráfica?</strong><br>
+            En el <strong>Eje Vertical (Y)</strong> del espectro: determina qué tan alta es cada barra de frecuencia.
+          </div>
+        </div>
+
+        <div class="coef-detail-card" style="border-top: 3px solid var(--accent-orange);">
+          <div>
+            <h3 style="color: var(--accent-orange);">3. Fase Inicial ($\phi_k$)</h3>
+            <div class="coef-formula-box">
+              $$\phi_k = \arctan\!\left(\frac{\text{Im}\{X[k]\}}{\text{Re}\{X[k]\}}\right)$$
+            </div>
+            <div class="coef-block">
+              <strong style="color: #ffffff;">¿Para qué sirve?</strong><br>
+              Indica el ángulo de partida de la sinusoide $\cos(2\pi f_k t + \phi_k)$. En telecomunicaciones sirve para sincronizar relojes y demodular datos en <strong>PSK / QAM</strong>.
+            </div>
+            <div class="coef-example">
+              <strong style="color: var(--accent-orange);">Ejemplo:</strong> Si $X[2] = 27.7 + j\,16.0$, entonces:<br>
+              $\phi_2 = \arctan(16.0 / 27.7) = \mathbf{30^\circ}$
+            </div>
+          </div>
+          <div class="coef-where" style="background: rgba(251, 146, 60, 0.14); color: var(--accent-orange); border-left: 3px solid var(--accent-orange);">
+            <strong>¿Dónde se ve en la gráfica?</strong><br>
+            <strong>NO se ve en el espectro de magnitud.</strong> Se ve como el <strong>corrimiento horizontal</strong> de la onda en el tiempo (o el ángulo en el plano complejo).
+          </div>
+        </div>
+      </div>
+
+      <div class="coef-footer-note">
+        <span><strong style="color: var(--accent-purple);">Caso especial $k = 0$ (Nivel DC):</strong> No lleva el factor $2$: $\;A_0 = \frac{X[0]}{N}\;$ mide el voltaje promedio o desplazamiento vertical de toda la señal.</span>
+        <span style="color: var(--accent-teal); font-weight: 600;">Siguiente: Simulación interactiva →</span>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- DIAPOSITIVA 7: INTERPRETACIÓN DE COEFICIENTES (2/2)       -->
+    <!-- ========================================================= -->
+    <section>
+      <div class="slide-header">
+        <h2>Interpretación de los Coeficientes $X[k]$ (II)</h2>
+        <span>04 · Ejemplo Guiado y Simulación</span>
+      </div>
+
+      <div class="sim-split-grid">
+        <div class="example-sidebar">
+          <div>
+            <h3>Mini Ejemplo Analizado</h3>
+            <p style="font-size: 0.35em; color: #94a3b8; margin: 0 0 6px 0;">
+              Capturamos $N = 16$ muestras a $f_s = 1600\text{ Hz}$ ($\Delta f = 100\text{ Hz}$) de la señal compuesta:
+            </p>
+            <div class="ex-eq">
+              $$x(t) = \mathbf{1.5} + \mathbf{4.0}\cos(2\pi \cdot 200t + \phi_2) + \mathbf{2.5}\cos(2\pi \cdot 500t - 45^\circ)$$
+            </div>
+
+            <div class="ex-step" style="border-left-color: var(--accent-purple);">
+              <strong style="color: var(--accent-purple);">Bin $k = 0$ (0 Hz):</strong><br>
+              Componente continua $\rightarrow A_0 = \mathbf{1.5\text{ V}}$.
+            </div>
+
+            <div class="ex-step" style="border-left-color: var(--accent-teal);">
+              <strong style="color: var(--accent-teal);">Bin $k = 2$ (200 Hz):</strong><br>
+              Portadora principal $\rightarrow A_2 = \mathbf{4.0\text{ V}}$, fase $\phi_2$ variable.
+            </div>
+
+            <div class="ex-step" style="border-left-color: var(--accent-cyan);">
+              <strong style="color: var(--accent-cyan);">Bin $k = 5$ (500 Hz):</strong><br>
+              Segunda portadora $\rightarrow A_5 = \mathbf{2.5\text{ V}}$, fase fija $-45^\circ$.
+            </div>
+          </div>
+
+          <div class="ex-highlight">
+            <strong>Prueba esto en la simulación:</strong><br>
+            1. Mueve <strong>Fase $\phi_2$</strong>: verás que en el tiempo la onda se mueve a los lados y gira la flecha naranja, pero <strong>la barra de 4.0V no cambia de altura</strong>.<br>
+            2. Cambia el <strong>Bin $k$</strong> para inspeccionar cada barra.
+          </div>
+        </div>
+
+        <div class="sim-main-panel">
+          <div class="control-bar" style="margin-bottom: 4px;">
+            <span>Inspeccionar Bin: <strong id="lblCoefK" style="color: var(--accent-cyan);">k = 2</strong></span>
+            <input type="range" id="sliderCoefK" min="0" max="7" step="1" value="2" style="width: 115px;">
+            <span>Fase $\phi_2$ (200 Hz): <strong id="lblCoefPhase" style="color: var(--accent-orange);">30°</strong></span>
+            <input type="range" id="sliderCoefPhase" min="-180" max="180" step="15" value="30" style="accent-color: var(--accent-orange); width: 115px;">
+          </div>
+          <canvas id="canvasCoefInterp" width="660" height="430"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- DIAPOSITIVA 8: FUNDAMENTOS DE DEMODULACIÓN OFDM           -->
+    <!-- ========================================================= -->
+    <section>
+      <div class="slide-header">
+        <h2>Aplicación: Demodulación OFDM (4G / 5G / Wi-Fi)</h2>
+        <span>05 · Fundamentos del Enlace</span>
+      </div>
+
+      <div class="ofdm-steps-grid">
+        <div class="ofdm-stage-card" style="border-top: 3px solid var(--accent-cyan);">
+          <strong style="color: var(--accent-cyan);">1. Transmisor (Multiplexación)</strong>
+          <p>Divide los datos en varias <strong>subportadoras ortogonales</strong> ($f_1, f_2, f_3\dots$), modulando cada una con su propia amplitud y fase, y las suma para enviarlas.</p>
+        </div>
+
+        <div class="ofdm-stage-card" style="border-top: 3px solid var(--accent-orange);">
+          <strong style="color: var(--accent-orange);">2. Canal Inalámbrico (Suma)</strong>
+          <p>Por el aire viaja una <strong>única señal compuesta</strong> $x[n] = x_1[n] + x_2[n] + x_3[n]$ donde todas las ondas están superpuestas en el dominio del tiempo.</p>
+        </div>
+
+        <div class="ofdm-stage-card" style="border-top: 3px solid var(--accent-teal);">
+          <strong style="color: var(--accent-teal);">3. Receptor (Demodulador DFT)</strong>
+          <p>El receptor aplica la <strong>DFT</strong> para separar cada frecuencia sin interferencia y extraer su <strong>amplitud y fase ($\phi_k$)</strong>, recuperando los datos enviados.</p>
+        </div>
+      </div>
+
+      <div class="clean-panel" style="padding: 10px 12px;">
+        <canvas id="canvasOfdmArch" width="1020" height="325"></canvas>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- DIAPOSITIVA 9: PROBLEMA RESUELTO PASO A PASO (I)          -->
+    <!-- ========================================================= -->
+    <section>
+      <div class="slide-header">
+        <h2>Problema Resuelto: Demodulación OFDM (I)</h2>
+        <span>05 · Planteamiento y Muestreo</span>
+      </div>
+
+      <div class="problem-banner">
+        <strong style="color: var(--accent-cyan);">Enunciado:</strong> Un receptor OFDM captura <strong>$N = 8$ muestras</strong> a <strong>$f_s = 8000\text{ Hz}$</strong> ($\Delta f = \frac{8000}{8} = \mathbf{1000\text{ Hz/bin}}$). La señal recibida suma dos subportadoras ortogonales:<br>
+        <span style="color: #cbd5e1;">• <strong>Subportadora 1 ($k = 1$):</strong> $f_1 = 1000\text{ Hz}$, amplitud $A_1 = 2\text{ V}$ y fase $\phi_1 = 0^\circ$. &nbsp;|&nbsp; <strong>Subportadora 2 ($k = 3$):</strong> $f_2 = 3000\text{ Hz}$, amplitud $A_2 = 4\text{ V}$ y fase $\phi_2 = 60^\circ$.</span>
+      </div>
+
+      <div class="prob-part1-grid">
+        <!-- COLUMNA IZQUIERDA: TABLA DE MUESTRAS SIN PARÉNTESIS ROTOS -->
+        <div class="prob-card-clean" style="border-top: 3px solid var(--accent-cyan);">
+          <div>
+            <h3 style="color: var(--accent-cyan);">Paso 1: Muestras en el Receptor $x[n]$</h3>
+            <p style="font-size: 0.36em; color: #94a3b8; margin: 0 0 8px 0;">
+              Evaluamos $x[n] = 2\cos(45^\circ n) + 4\cos(135^\circ n + 60^\circ)$:
+            </p>
+            <table class="sample-table-clean">
+              <thead>
+                <tr>
+                  <th>Muestra<br>$n$</th>
+                  <th>Canal 1<br>(1 kHz)</th>
+                  <th>Canal 2<br>(3 kHz)</th>
+                  <th>Señal Total<br>$x[n]$</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>0</strong></td><td>$+2.000\text{ V}$</td><td>$+2.000\text{ V}$</td><td><strong style="color: #38bdf8;">$+4.000\text{ V}$</strong></td></tr>
+                <tr><td><strong>1</strong></td><td>$+1.414\text{ V}$</td><td>$-3.864\text{ V}$</td><td><strong style="color: #38bdf8;">$-2.450\text{ V}$</strong></td></tr>
+                <tr><td><strong>2</strong></td><td>$0.000\text{ V}$</td><td>$+3.464\text{ V}$</td><td><strong style="color: #38bdf8;">$+3.464\text{ V}$</strong></td></tr>
+                <tr><td><strong>3</strong></td><td>$-1.414\text{ V}$</td><td>$-1.035\text{ V}$</td><td><strong style="color: #38bdf8;">$-2.449\text{ V}$</strong></td></tr>
+                <tr><td><strong>4</strong></td><td>$-2.000\text{ V}$</td><td>$-2.000\text{ V}$</td><td><strong style="color: #38bdf8;">$-4.000\text{ V}$</strong></td></tr>
+                <tr><td><strong>5</strong></td><td>$-1.414\text{ V}$</td><td>$+3.864\text{ V}$</td><td><strong style="color: #38bdf8;">$+2.450\text{ V}$</strong></td></tr>
+                <tr><td><strong>6</strong></td><td>$0.000\text{ V}$</td><td>$-3.464\text{ V}$</td><td><strong style="color: #38bdf8;">$-3.464\text{ V}$</strong></td></tr>
+                <tr><td><strong>7</strong></td><td>$+1.414\text{ V}$</td><td>$+1.035\text{ V}$</td><td><strong style="color: #38bdf8;">$+2.449\text{ V}$</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div style="font-size: 0.35em; color: #94a3b8; margin-top: 6px;">
+            * La antena recibe únicamente la suma total $x[n]$.
+          </div>
+        </div>
+
+        <!-- COLUMNA DERECHA: GRÁFICA SIN SUPERPOSICIÓN DE TEXTO -->
+        <div class="prob-card-clean" style="border-top: 3px solid var(--accent-teal);">
+          <h3 style="color: var(--accent-teal);">Visualización: Superposición en el Tiempo</h3>
+          <canvas id="canvasProbPart1" width="520" height="390"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- DIAPOSITIVA 10: PROBLEMA RESUELTO PASO A PASO (II)        -->
+    <!-- ========================================================= -->
+    <section>
+      <div class="slide-header">
+        <h2>Problema Resuelto: Demodulación OFDM (II)</h2>
+        <span>05 · Cálculo de la DFT y Resultados</span>
+      </div>
+
+      <div class="prob-part2-grid">
+        <!-- COLUMNA IZQUIERDA: CÁLCULO DFT ORDENADO -->
+        <div class="prob-card-clean" style="border-top: 3px solid var(--accent-orange);">
+          <div>
+            <h3 style="color: var(--accent-orange);">Paso 2: Coeficientes DFT &nbsp;$\left(X[k] = \sum_{n=0}^{7} x[n]\,e^{-j45^\circ kn}\right)$</h3>
+
+            <div class="calc-block" style="border-left: 3px solid var(--accent-cyan);">
+              <div class="calc-block-title" style="color: var(--accent-cyan);">
+                <span>Bin $k = 1$ &nbsp;(1000 Hz)</span>
+                <span class="calc-highlight-pill" style="color: var(--accent-cyan);">|X[1]| = 8.00</span>
+              </div>
+              <ul class="calc-list">
+                <li>• <strong>Parte Real:</strong> $\;\text{Re}\{X[1]\} = \sum_{n=0}^{7} x[n]\cos(45^\circ n) = \mathbf{8.00}$</li>
+                <li>• <strong>Parte Imag:</strong> $\;\text{Im}\{X[1]\} = -\sum_{n=0}^{7} x[n]\sin(45^\circ n) = \mathbf{0.00}$</li>
+                <li>• <strong>Resultado:</strong> $\;X[1] = \mathbf{8.00 + j\,0.00}$</li>
+              </ul>
+            </div>
+
+            <div class="calc-block" style="border-left: 3px solid var(--accent-orange); margin-bottom: 0;">
+              <div class="calc-block-title" style="color: var(--accent-orange);">
+                <span>Bin $k = 3$ &nbsp;(3000 Hz)</span>
+                <span class="calc-highlight-pill" style="color: var(--accent-orange);">|X[3]| = 16.00</span>
+              </div>
+              <ul class="calc-list">
+                <li>• <strong>Parte Real:</strong> $\;\text{Re}\{X[3]\} = \sum_{n=0}^{7} x[n]\cos(135^\circ n) = \mathbf{8.00}$</li>
+                <li>• <strong>Parte Imag:</strong> $\;\text{Im}\{X[3]\} = -\sum_{n=0}^{7} x[n]\sin(135^\circ n) = \mathbf{13.86}$</li>
+                <li>• <strong>Resultado:</strong> $\;X[3] = \mathbf{8.00 + j\,13.86} \implies \sqrt{8^2 + 13.86^2} = \mathbf{16.00}$</li>
+              </ul>
+            </div>
+          </div>
+
+          <div style="font-size: 0.35em; color: #94a3b8; margin-top: 8px;">
+            * En los bins vacíos ($k = 0, 2, 4$), las sumas dan $X[k] = 0$ por ortogonalidad.
+          </div>
+        </div>
+
+        <!-- COLUMNA DERECHA: CONVERSIÓN FÍSICA ORDENADA -->
+        <div class="prob-card-clean" style="border-top: 3px solid var(--accent-teal);">
+          <div>
+            <h3 style="color: var(--accent-teal);">Paso 3: Conversión a Valores Físicos</h3>
+
+            <div class="calc-block" style="border-left: 3px solid var(--accent-cyan);">
+              <div class="calc-block-title" style="color: var(--accent-cyan);">
+                <span>Canal 1 Recuperado ($k = 1$)</span>
+                <span class="calc-highlight-pill" style="color: var(--accent-cyan);">2.0 V · 0°</span>
+              </div>
+              <ul class="calc-list">
+                <li>• <strong>Frecuencia:</strong> $\;f_1 = 1 \cdot \frac{8000}{8} = \mathbf{1000\text{ Hz}}$</li>
+                <li>• <strong>Amplitud:</strong> $\;A_1 = \frac{2 \cdot |X[1]|}{N} = \frac{2 \cdot 8.00}{8} = \mathbf{2.0\text{ V}}$</li>
+                <li>• <strong>Fase:</strong> $\;\phi_1 = \arctan\!\left(\frac{0.00}{8.00}\right) = \mathbf{0^\circ}$</li>
+              </ul>
+            </div>
+
+            <div class="calc-block" style="border-left: 3px solid var(--accent-orange);">
+              <div class="calc-block-title" style="color: var(--accent-orange);">
+                <span>Canal 2 Recuperado ($k = 3$)</span>
+                <span class="calc-highlight-pill" style="color: var(--accent-orange);">4.0 V · 60°</span>
+              </div>
+              <ul class="calc-list">
+                <li>• <strong>Frecuencia:</strong> $\;f_2 = 3 \cdot \frac{8000}{8} = \mathbf{3000\text{ Hz}}$</li>
+                <li>• <strong>Amplitud:</strong> $\;A_2 = \frac{2 \cdot |X[3]|}{N} = \frac{2 \cdot 16.00}{8} = \mathbf{4.0\text{ V}}$</li>
+                <li>• <strong>Fase:</strong> $\;\phi_2 = \arctan\!\left(\frac{13.86}{8.00}\right) = \mathbf{60^\circ}$</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="result-summary-box">
+            <strong>Conclusión del Receptor OFDM:</strong> La DFT separó sin interferencia ambas ondas, recuperando exactamente los datos enviados: <strong>$(1\text{ kHz}, 2\text{ V}, 0^\circ)$</strong> y <strong>$(3\text{ kHz}, 4\text{ V}, 60^\circ)$</strong>.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- DIAPOSITIVA 11: SIMULACIÓN INTERACTIVA OFDM               -->
+    <!-- ========================================================= -->
+    <section>
+      <div class="slide-header">
+        <h2>Simulador Interactivo de Demodulación OFDM</h2>
+        <span>05 · Comprobación Gráfica</span>
+      </div>
+
+      <div class="sim-intro-banner">
+        Los datos que calculamos en el problema anterior (<strong>Canal 1: $1\text{ kHz} \rightarrow 2\text{ V},\, 0^\circ$</strong> y <strong>Canal 2: $3\text{ kHz} \rightarrow 4\text{ V},\, 60^\circ$</strong>) podemos verificarlos directamente aquí en la gráfica interactiva:
+      </div>
+
+      <div class="ofdm-sim-controls">
+        <button id="btnOfdmCh1" class="mini-btn active">Subportadora 1 (1 kHz · 2V)</button>
+        <button id="btnOfdmCh2" class="mini-btn active">Subportadora 2 (3 kHz · 4V)</button>
+
+        <label>
+          <span>Fase $\phi_2$ (3 kHz): <strong id="lblOfdmPh2" style="color: var(--accent-orange);">60°</strong></span>
+          <input type="range" id="sliderOfdmPh2" min="-180" max="180" step="15" value="60" style="accent-color: var(--accent-orange); width: 110px;">
+        </label>
+
+        <label>
+          <span>Ruido Canal: <strong id="lblOfdmNoise" style="color: var(--accent-cyan);">0.0 V</strong></span>
+          <input type="range" id="sliderOfdmNoise" min="0" max="1.2" step="0.2" value="0" style="accent-color: var(--accent-cyan); width: 95px;">
+        </label>
+      </div>
+
+      <div class="clean-panel" style="padding: 10px 12px;">
+        <canvas id="canvasOfdmSim" width="1020" height="350"></canvas>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- DIAPOSITIVA 12: CIERRE / GRACIAS POR VER                  -->
+    <!-- ========================================================= -->
+    <section>
+      <div class="closing-card">
+        <span style="font-size: 0.40em; text-transform: uppercase; letter-spacing: 2px; color: var(--accent-teal); font-weight: 700;">
+          Fin de la Presentación
+        </span>
+
+        <h1 style="font-size: 1.65em; margin: 14px 0 12px 0; color: #ffffff;">
+          ¡Muchas gracias por su atención!
+        </h1>
+
+        <p style="font-size: 0.48em; color: #cbd5e1; line-height: 1.5; max-width: 660px; margin: 0 auto;">
+          La <strong>Transformada Discreta de Fourier (DFT)</strong> constituye el puente matemático fundamental entre las señales discretas en el tiempo y las comunicaciones digitales modernas.
+        </p>
+
+        <div class="closing-pills">
+          <div class="closing-pill" style="border-top: 2px solid var(--accent-cyan);">
+            <strong style="color: var(--accent-cyan);">Análisis Espectral:</strong> $x[n] \leftrightarrow X[k]$
+          </div>
+          <div class="closing-pill" style="border-top: 2px solid var(--accent-teal);">
+            <strong style="color: var(--accent-teal);">Muestreo DTFT:</strong> $\Delta f = f_s / N$
+          </div>
+          <div class="closing-pill" style="border-top: 2px solid var(--accent-orange);">
+            <strong style="color: var(--accent-orange);">Telecomunicaciones:</strong> Demodulación OFDM
+          </div>
+        </div>
+
+        <p style="font-size: 0.42em; color: var(--text-muted); margin: 24px 0 0 0;">
+          ¿Preguntas o comentarios?
+        </p>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<!-- Scripts de Reveal.js y KaTeX -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/plugin/math/math.min.js"></script>
+
+<script>
+  Reveal.initialize({
+    hash: true,
+    slideNumber: true,
+    center: true,
+    width: 1100,
+    height: 700,
+    margin: 0.04,
+    plugins: [ RevealMath.KaTeX ]
+  });
+
+  // =========================================================
+  // DIAPOSITIVA 1: ANIMACIÓN PORTADA
+  // =========================================================
+  (function initPortadaAnim() {
+    const canvas = document.getElementById('canvasPortadaDFT');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    let phase = 0;
+
+    function drawArrow(x1, y1, x2, y2, color) {
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      const angle = Math.atan2(y2 - y1, x2 - x1);
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - 9 * Math.cos(angle - Math.PI / 6), y2 - 9 * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x2 - 9 * Math.cos(angle + Math.PI / 6), y2 - 9 * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function render() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const timeX0 = 25, timeW = 280, timeMidY = 112;
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = '600 13px sans-serif';
+      ctx.fillText('Dominio del Tiempo · x[n]', timeX0 + 60, 22);
+
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(timeX0, timeMidY);
+      ctx.lineTo(timeX0 + timeW, timeMidY);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for (let px = 0; px <= timeW; px += 2) {
+        const u = px / timeW;
+        const val = 0.45 * Math.cos(2 * Math.PI * 2 * u - phase) +
+                    0.35 * Math.cos(2 * Math.PI * 5 * u + phase * 1.3) +
+                    0.25 * Math.cos(2 * Math.PI * 9 * u - phase * 0.8);
+        const py = timeMidY - val * 55;
+        if (px === 0) ctx.moveTo(timeX0 + px, py);
+        else ctx.lineTo(timeX0 + px, py);
+      }
+      ctx.stroke();
+
+      const N_samples = 24;
+      for (let n = 0; n < N_samples; n++) {
+        const u = n / (N_samples - 1);
+        const px = timeX0 + 8 + u * (timeW - 16);
+        const val = 0.45 * Math.cos(2 * Math.PI * 2 * u - phase) +
+                    0.35 * Math.cos(2 * Math.PI * 5 * u + phase * 1.3) +
+                    0.25 * Math.cos(2 * Math.PI * 9 * u - phase * 0.8);
+        const py = timeMidY - val * 55;
+
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(px, timeMidY);
+        ctx.lineTo(px, py);
+        ctx.stroke();
+
+        ctx.fillStyle = '#e0f2fe';
+        ctx.beginPath();
+        ctx.arc(px, py, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = '11px sans-serif';
+      ctx.fillText('Señal compuesta', timeX0 + 98, 192);
+
+      drawArrow(322, 112, 368, 112, '#64748b');
+
+      const boxX = 378, boxY = 72, boxW = 104, boxH = 80;
+      ctx.fillStyle = 'rgba(13, 148, 136, 0.18)';
+      ctx.strokeStyle = '#2dd4bf';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(boxX, boxY, boxW, boxH, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 22px sans-serif';
+      ctx.fillText('DFT', boxX + 31, boxY + 48);
+
+      drawArrow(492, 112, 538, 112, '#64748b');
+
+      const specX0 = 555, specW = 275, specBaseY = 165;
+      ctx.fillStyle = '#fb923c';
+      ctx.font = '600 13px sans-serif';
+      ctx.fillText('Dominio de la Frecuencia · |X[k]|', specX0 + 40, 22);
+
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(specX0, specBaseY);
+      ctx.lineTo(specX0 + specW, specBaseY);
+      ctx.stroke();
+
+      const bins = [
+        { h: 8, label: '', col: '#334155' },
+        { h: 10, label: '', col: '#334155' },
+        { h: 95 + 5 * Math.sin(phase * 2), label: 'f₁', col: '#38bdf8' },
+        { h: 11, label: '', col: '#334155' },
+        { h: 8, label: '', col: '#334155' },
+        { h: 74 + 5 * Math.cos(phase * 2), label: 'f₂', col: '#2dd4bf' },
+        { h: 10, label: '', col: '#334155' },
+        { h: 7, label: '', col: '#334155' },
+        { h: 9, label: '', col: '#334155' },
+        { h: 54 + 4 * Math.sin(phase * 2), label: 'f₃', col: '#fb923c' },
+        { h: 8, label: '', col: '#334155' },
+        { h: 6, label: '', col: '#334155' }
+      ];
+
+      bins.forEach((b, i) => {
+        const bx = specX0 + 14 + i * 21.8;
+        ctx.strokeStyle = b.col;
+        ctx.lineWidth = b.label ? 3 : 1.5;
+        ctx.beginPath();
+        ctx.moveTo(bx, specBaseY);
+        ctx.lineTo(bx, specBaseY - b.h);
+        ctx.stroke();
+
+        ctx.fillStyle = b.col;
+        ctx.beginPath();
+        ctx.arc(bx, specBaseY - b.h, b.label ? 4 : 2, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (b.label) {
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = '600 11px sans-serif';
+          ctx.fillText(b.label, bx - 5, specBaseY - b.h - 10);
+        }
+      });
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = '11px sans-serif';
+      ctx.fillText('Componentes espectrales', specX0 + 75, 192);
+
+      phase += 0.04;
+      requestAnimationFrame(render);
+    }
+
+    render();
+  })();
+
+  // =========================================================
+  // DIAPOSITIVA 2: DEMOSTRACIÓN DE PROYECCIÓN AMPLIADA
+  // =========================================================
+  (function initSlide2Def() {
+    const slider = document.getElementById('sliderKDef');
+    const lblK = document.getElementById('lblKDef');
+    const status = document.getElementById('statusKDef');
+    const canvas = document.getElementById('canvasDefCorr');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const N = 16;
+
+    function draw() {
+      const k = parseInt(slider.value, 10);
+      lblK.textContent = `k = ${k}`;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const leftX = 30, leftW = 550, midY = 136;
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(leftX, midY);
+      ctx.lineTo(leftX + leftW, midY);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(251, 146, 60, 0.85)';
+      ctx.setLineDash([5, 5]);
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      for (let i = 0; i <= 240; i++) {
+        const nCont = (i / 240) * (N - 1);
+        const val = Math.cos(2 * Math.PI * k * nCont / N);
+        const px = leftX + 16 + (nCont / (N - 1)) * (leftW - 32);
+        const py = midY - val * 86;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      let sumRe = 0;
+      for (let n = 0; n < N; n++) {
+        const xVal = Math.cos(2 * Math.PI * 2 * n / N);
+        const baseVal = Math.cos(2 * Math.PI * k * n / N);
+        sumRe += xVal * baseVal;
+
+        const px = leftX + 16 + (n / (N - 1)) * (leftW - 32);
+        const py = midY - xVal * 86;
+
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(px, midY);
+        ctx.lineTo(px, py);
+        ctx.stroke();
+
+        ctx.fillStyle = '#e0f2fe';
+        ctx.beginPath();
+        ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '600 13px sans-serif';
+      ctx.fillText('Señal x[n] (azul) vs. Base de prueba cos(2πkn/N) (naranja)', leftX + 90, 22);
+
+      const rightX = 635, rightW = 295, baseY = 215;
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(rightX, baseY);
+      ctx.lineTo(rightX + rightW, baseY);
+      ctx.stroke();
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillText('Magnitud |X[k]| (k = 0..7)', rightX + 68, 22);
+
+      for (let idx = 0; idx < 8; idx++) {
+        const mag = (idx === 2) ? 150 : 6;
+        const bx = rightX + 24 + idx * 35;
+        const isSel = (idx === k);
+
+        ctx.strokeStyle = isSel ? '#fb923c' : (idx === 2 ? '#2dd4bf' : '#475569');
+        ctx.lineWidth = isSel ? 5 : 3;
+        ctx.beginPath();
+        ctx.moveTo(bx, baseY);
+        ctx.lineTo(bx, baseY - mag);
+        ctx.stroke();
+
+        ctx.fillStyle = isSel ? '#fb923c' : (idx === 2 ? '#2dd4bf' : '#64748b');
+        ctx.beginPath();
+        ctx.arc(bx, baseY - mag, isSel ? 6 : 3.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = isSel ? '#fb923c' : '#94a3b8';
+        ctx.font = isSel ? 'bold 13px sans-serif' : '12px sans-serif';
+        ctx.fillText(idx, bx - 4, baseY + 20);
+      }
+
+      const match = Math.abs(sumRe) > 1;
+      status.textContent = match
+        ? `Coincidencia en k = ${k} · |X[${k}]| = ${Math.abs(sumRe).toFixed(0)}`
+        : `Ortogonal en k = ${k} · |X[${k}]| = 0`;
+      status.style.color = match ? '#2dd4bf' : '#94a3b8';
+    }
+
+    slider.addEventListener('input', draw);
+    draw();
+  })();
+
+  // =========================================================
+  // DIAPOSITIVA 3A: PROPIEDAD 1 - LINEALIDAD INTERACTIVA
+  // =========================================================
+  (function initPropLinealidad() {
+    const btn1 = document.getElementById('btnLin1');
+    const btn2 = document.getElementById('btnLin2');
+    const canvas = document.getElementById('canvasPropLin');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const state = { s1: true, s2: true };
+    const N = 16;
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const tX = 20, tW = 215, midY = 112;
+      ctx.strokeStyle = '#334155';
+      ctx.beginPath(); ctx.moveTo(tX, midY); ctx.lineTo(tX + tW, midY); ctx.stroke();
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '600 11px sans-serif';
+      ctx.fillText('Tiempo: x₁[n] + x₂[n]', tX + 52, 18);
+
+      for (let n = 0; n < N; n++) {
+        let val = 0;
+        if (state.s1) val += 0.6 * Math.cos(2 * Math.PI * 2 * n / N);
+        if (state.s2) val += 0.45 * Math.cos(2 * Math.PI * 5 * n / N);
+        const px = tX + 10 + (n / (N - 1)) * (tW - 20);
+        const py = midY - val * 68;
+
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(px, midY); ctx.lineTo(px, py); ctx.stroke();
+
+        ctx.fillStyle = '#e0f2fe';
+        ctx.beginPath(); ctx.arc(px, py, 3, 0, Math.PI * 2); ctx.fill();
+      }
+
+      const sX = 260, sW = 180, baseY = 188;
+      ctx.strokeStyle = '#334155';
+      ctx.beginPath(); ctx.moveTo(sX, baseY); ctx.lineTo(sX + sW, baseY); ctx.stroke();
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText('Espectro: |X₁[k] + X₂[k]|', sX + 25, 18);
+
+      for (let k = 0; k < 8; k++) {
+        let h = 4;
+        let col = '#475569';
+        if (k === 2 && state.s1) { h = 125; col = '#38bdf8'; }
+        if (k === 5 && state.s2) { h = 95; col = '#2dd4bf'; }
+
+        const bx = sX + 14 + k * 21.5;
+        ctx.strokeStyle = col;
+        ctx.lineWidth = h > 10 ? 3.5 : 2;
+        ctx.beginPath(); ctx.moveTo(bx, baseY); ctx.lineTo(bx, baseY - h); ctx.stroke();
+
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.arc(bx, baseY - h, h > 10 ? 4.5 : 2.5, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '10px sans-serif';
+        ctx.fillText(k, bx - 3, baseY + 15);
+      }
+    }
+
+    btn1.addEventListener('click', () => {
+      state.s1 = !state.s1;
+      btn1.classList.toggle('active');
+      draw();
+    });
+    btn2.addEventListener('click', () => {
+      state.s2 = !state.s2;
+      btn2.classList.toggle('active');
+      draw();
+    });
+    draw();
+  })();
+
+  // =========================================================
+  // DIAPOSITIVA 3B: PROPIEDAD 2 - DESPLAZAMIENTO (2 FRECUENCIAS)
+  // =========================================================
+  (function initPropDesplazamiento() {
+    const slider = document.getElementById('sliderShiftM');
+    const lbl = document.getElementById('lblShiftM');
+    const canvas = document.getElementById('canvasPropShift');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const N = 16;
+
+    function draw() {
+      const m = parseInt(slider.value, 10);
+      lbl.textContent = `m = ${m}`;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const tX = 20, tW = 215, midY = 112;
+      ctx.strokeStyle = '#334155';
+      ctx.beginPath(); ctx.moveTo(tX, midY); ctx.lineTo(tX + tW, midY); ctx.stroke();
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '600 11px sans-serif';
+      ctx.fillText(`Tiempo: x[(n - ${m}) mod N]`, tX + 42, 18);
+
+      ctx.strokeStyle = 'rgba(251, 146, 60, 0.3)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for (let i = 0; i <= 120; i++) {
+        const nCont = (i / 120) * (N - 1);
+        const nShift = nCont - m;
+        const val = 0.6 * Math.cos(2 * Math.PI * 2 * nShift / N) +
+                    0.45 * Math.cos(2 * Math.PI * 5 * nShift / N);
+        const px = tX + 10 + (nCont / (N - 1)) * (tW - 20);
+        const py = midY - val * 68;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      for (let n = 0; n < N; n++) {
+        const nShift = (n - m + N) % N;
+        const val = 0.6 * Math.cos(2 * Math.PI * 2 * nShift / N) +
+                    0.45 * Math.cos(2 * Math.PI * 5 * nShift / N);
+        const px = tX + 10 + (n / (N - 1)) * (tW - 20);
+        const py = midY - val * 68;
+
+        ctx.strokeStyle = '#fb923c';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(px, midY); ctx.lineTo(px, py); ctx.stroke();
+
+        ctx.fillStyle = '#fed7aa';
+        ctx.beginPath(); ctx.arc(px, py, 3, 0, Math.PI * 2); ctx.fill();
+      }
+
+      const sX = 260, sW = 180, baseY = 188;
+      ctx.strokeStyle = '#334155';
+      ctx.beginPath(); ctx.moveTo(sX, baseY); ctx.lineTo(sX + sW, baseY); ctx.stroke();
+
+      ctx.fillStyle = '#2dd4bf';
+      ctx.fillText('Magnitud |X[k]| (Invariante)', sX + 18, 18);
+
+      for (let k = 0; k < 8; k++) {
+        let h = 4;
+        let col = '#475569';
+        if (k === 2) { h = 125; col = '#38bdf8'; }
+        if (k === 5) { h = 95; col = '#2dd4bf'; }
+
+        const bx = sX + 14 + k * 21.5;
+        ctx.strokeStyle = col;
+        ctx.lineWidth = h > 10 ? 3.5 : 2;
+        ctx.beginPath(); ctx.moveTo(bx, baseY); ctx.lineTo(bx, baseY - h); ctx.stroke();
+
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.arc(bx, baseY - h, h > 10 ? 4.5 : 2.5, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '10px sans-serif';
+        ctx.fillText(k, bx - 3, baseY + 15);
+      }
+    }
+
+    slider.addEventListener('input', draw);
+    draw();
+  })();
+
+  // =========================================================
+  // DIAPOSITIVA 4A: PROPIEDAD 3 - SIMETRÍA CONJUGADA (N=12)
+  // =========================================================
+  (function initPropSimetria() {
+    const canvas = document.getElementById('canvasPropSym');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const N = 12;
+    const baseY = 195;
+
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(30, baseY); ctx.lineTo(430, baseY); ctx.stroke();
+
+    const xNyquist = 45 + 6 * 32;
+    ctx.strokeStyle = 'rgba(251, 146, 60, 0.6)';
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath(); ctx.moveTo(xNyquist, 35); ctx.lineTo(xNyquist, baseY + 10); ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = '#fb923c';
+    ctx.font = '600 11px sans-serif';
+    ctx.fillText('Eje Nyquist (N/2)', xNyquist - 42, 26);
+
+    const spec = [30, 115, 70, 20, 45, 15, 10, 15, 45, 20, 70, 115];
+    spec.forEach((h, k) => {
+      const bx = 45 + k * 32;
+      const isSecondHalf = k > N / 2;
+      const col = isSecondHalf ? '#475569' : '#2dd4bf';
+
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(bx, baseY); ctx.lineTo(bx, baseY - h); ctx.stroke();
+
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.arc(bx, baseY - h, 4, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = isSecondHalf ? '#64748b' : '#cbd5e1';
+      ctx.font = '10px sans-serif';
+      ctx.fillText(k, bx - 4, baseY + 16);
+    });
+
+    ctx.fillStyle = '#2dd4bf';
+    ctx.font = '600 11px sans-serif';
+    ctx.fillText('Mitad útil (0 a N/2)', 65, 232);
+    ctx.fillStyle = '#64748b';
+    ctx.fillText('Reflejo redundante', 275, 232);
+  })();
+
+  // =========================================================
+  // DIAPOSITIVA 4B: PROPIEDAD 4 - REVERSIBILIDAD (IDFT)
+  // =========================================================
+  (function initPropReversibilidad() {
+    const canvas = document.getElementById('canvasPropRev');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+
+    function drawBox(x, y, w, h, title, sub, borderCol) {
+      ctx.fillStyle = 'rgba(30, 41, 59, 0.7)';
+      ctx.strokeStyle = borderCol;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.fillText(title, x + 12, y + 24);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '10px sans-serif';
+      ctx.fillText(sub, x + 12, y + 42);
+    }
+
+    function drawArrow(x1, y1, x2, y2, label) {
+      ctx.strokeStyle = '#64748b';
+      ctx.fillStyle = '#64748b';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+
+      const angle = Math.atan2(y2 - y1, x2 - x1);
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - 8 * Math.cos(angle - Math.PI / 6), y2 - 8 * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x2 - 8 * Math.cos(angle + Math.PI / 6), y2 - 8 * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#2dd4bf';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.fillText(label, (x1 + x2) / 2 - 14, y1 - 8);
+    }
+
+    drawBox(15, 35, 115, 56, 'Señal x[n]', 'N muestras', '#38bdf8');
+    drawArrow(134, 63, 172, 63, 'DFT');
+    drawBox(176, 35, 115, 56, 'Espectro X[k]', 'N coeficientes', '#fb923c');
+    drawArrow(295, 63, 333, 63, 'IDFT');
+    drawBox(337, 35, 110, 56, 'Señal x̂[n]', '100% exacta', '#2dd4bf');
+
+    const baseY = 175, gX = 40, gW = 380, N = 16;
+    ctx.strokeStyle = '#334155';
+    ctx.beginPath(); ctx.moveTo(gX, baseY); ctx.lineTo(gX + gW, baseY); ctx.stroke();
+
+    for (let n = 0; n < N; n++) {
+      const val = 0.7 * Math.cos(2 * Math.PI * 2 * n / N) + 0.3 * Math.sin(2 * Math.PI * 4 * n / N);
+      const px = gX + 12 + (n / (N - 1)) * (gW - 24);
+      const py = baseY - val * 45;
+
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(px, baseY); ctx.lineTo(px, py); ctx.stroke();
+
+      ctx.strokeStyle = '#2dd4bf';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2); ctx.stroke();
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath(); ctx.arc(px, py, 2.5, 0, Math.PI * 2); ctx.fill();
+    }
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '11px sans-serif';
+    ctx.fillText('Muestras originales x[n] (punto azul) = Reconstrucción IDFT x̂[n] (aro verde)', 42, 236);
+  })();
+
+  // =========================================================
+  // DIAPOSITIVA 5: RELACIÓN DTFT (CONTINUA) VS DFT (DISCRETA)
+  // =========================================================
+  (function initSlide5DtftDft() {
+    const slider = document.getElementById('sliderNDtft');
+    const lblN = document.getElementById('lblNDtft');
+    const lblRes = document.getElementById('lblResDtft');
+    const canvas = document.getElementById('canvasDtftDft');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+
+    const L = 6;
+    function dtftMag(w) {
+      if (Math.abs(w) < 1e-6 || Math.abs(w - 2 * Math.PI) < 1e-6) return L;
+      const num = Math.abs(Math.sin(w * L / 2));
+      const den = Math.abs(Math.sin(w / 2));
+      return num / den;
+    }
+
+    function draw() {
+      const N = parseInt(slider.value, 10);
+      lblN.textContent = `N = ${N}`;
+      lblRes.textContent = `Espaciamiento Δf = fs / ${N}`;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const x0 = 55, wPlot = 850, baseY = 175, maxH = 135;
+
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+      ctx.lineWidth = 1;
+      for (let g = 1; g <= 3; g++) {
+        const gy = baseY - (g / 3) * maxH;
+        ctx.beginPath(); ctx.moveTo(x0, gy); ctx.lineTo(x0 + wPlot, gy); ctx.stroke();
+      }
+
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(x0, baseY); ctx.lineTo(x0 + wPlot, baseY); ctx.stroke();
+
+      ctx.strokeStyle = '#38bdf8';
+      ctx.setLineDash([6, 4]);
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      const steps = 400;
+      for (let i = 0; i <= steps; i++) {
+        const u = i / steps;
+        const w = u * 2 * Math.PI;
+        const mag = dtftMag(w) / L;
+        const px = x0 + u * wPlot;
+        const py = baseY - mag * maxH;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      for (let k = 0; k < N; k++) {
+        const u = k / N;
+        const w = u * 2 * Math.PI;
+        const mag = dtftMag(w) / L;
+        const px = x0 + u * wPlot;
+        const py = baseY - mag * maxH;
+
+        ctx.strokeStyle = '#2dd4bf';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(px, baseY); ctx.lineTo(px, py); ctx.stroke();
+
+        ctx.fillStyle = '#2dd4bf';
+        ctx.beginPath(); ctx.arc(px, py, 4.5, 0, Math.PI * 2); ctx.fill();
+
+        if (k <= 4 || k === N - 1) {
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '11px sans-serif';
+          const lbl = k === 0 ? '0' : (k === 1 ? 'Δf' : `${k}Δf`);
+          ctx.fillText(lbl, px - 8, baseY + 18);
+        }
+      }
+
+      const xBin1 = x0 + (1 / N) * wPlot;
+      const xBin2 = x0 + (2 / N) * wPlot;
+      const yCota = baseY - 22;
+      ctx.strokeStyle = '#fb923c';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(xBin1, yCota); ctx.lineTo(xBin2, yCota);
+      ctx.moveTo(xBin1, yCota - 4); ctx.lineTo(xBin1, yCota + 4);
+      ctx.moveTo(xBin2, yCota - 4); ctx.lineTo(xBin2, yCota + 4);
+      ctx.stroke();
+
+      ctx.fillStyle = '#fb923c';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.fillText('Δf', (xBin1 + xBin2) / 2 - 7, yCota - 6);
+
+      ctx.setLineDash([6, 4]);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(640, 18); ctx.lineTo(675, 18); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '12px sans-serif';
+      ctx.fillText('DTFT: Espectro continuo |X(e^{jω})|', 682, 22);
+
+      ctx.fillStyle = '#2dd4bf';
+      ctx.beginPath(); ctx.arc(657, 38, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillText(`DFT: ${N} muestras discretas |X[k]|`, 682, 42);
+    }
+
+    slider.addEventListener('input', draw);
+    draw();
+  })();
+
+  // =========================================================
+  // DIAPOSITIVA 7: SIMULACIÓN INTERACTIVA DE COEFICIENTES X[k]
+  // =========================================================
+  (function initSlide7Coeficientes() {
+    const sliderK = document.getElementById('sliderCoefK');
+    const sliderPh = document.getElementById('sliderCoefPhase');
+    const lblK = document.getElementById('lblCoefK');
+    const lblPh = document.getElementById('lblCoefPhase');
+    const canvas = document.getElementById('canvasCoefInterp');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+
+    const N = 16;
+    const fs = 1600;
+
+    function draw() {
+      const kSel = parseInt(sliderK.value, 10);
+      const deg2 = parseInt(sliderPh.value, 10);
+      const rad2 = (deg2 * Math.PI) / 180;
+
+      lblK.textContent = `k = ${kSel}`;
+      lblPh.textContent = `${deg2}°`;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const rad5 = (-45 * Math.PI) / 180;
+      const X = [];
+      for (let k = 0; k < N; k++) {
+        let re = 0, im = 0;
+        for (let n = 0; n < N; n++) {
+          const xn = 1.5 +
+                     4.0 * Math.cos(2 * Math.PI * 2 * n / N + rad2) +
+                     2.5 * Math.cos(2 * Math.PI * 5 * n / N + rad5);
+          const angle = (-2 * Math.PI * k * n) / N;
+          re += xn * Math.cos(angle);
+          im += xn * Math.sin(angle);
+        }
+        X.push({ re, im, mag: Math.hypot(re, im), phase: Math.atan2(im, re) });
+      }
+
+      const sX = 48, sW = 580, baseY = 175, maxH = 128;
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(sX, baseY); ctx.lineTo(sX + sW, baseY); ctx.stroke();
+
+      ctx.fillStyle = '#2dd4bf';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.fillText('Eje Y: Amplitud Real A_k (V)', sX, 18);
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillText('Eje X: Frecuencia Física f_k (Hz)', sX + 380, 18);
+
+      for (let k = 0; k < 8; k++) {
+        const bx = sX + 35 + k * 72;
+        const amp = k === 0 ? X[k].mag / N : (2 * X[k].mag) / N;
+        const h = (amp / 4.5) * maxH;
+        const isSel = (k === kSel);
+
+        let col = '#475569';
+        if (k === 0) col = '#a78bfa';
+        else if (k === 2) col = '#2dd4bf';
+        else if (k === 5) col = '#38bdf8';
+        if (isSel) col = '#fb923c';
+
+        ctx.strokeStyle = col;
+        ctx.lineWidth = isSel ? 5 : 3.2;
+        ctx.beginPath(); ctx.moveTo(bx, baseY); ctx.lineTo(bx, baseY - Math.max(4, h)); ctx.stroke();
+
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.arc(bx, baseY - Math.max(4, h), isSel ? 5.5 : 4, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = isSel ? '#fb923c' : '#cbd5e1';
+        ctx.font = isSel ? 'bold 11px sans-serif' : '10px sans-serif';
+        ctx.fillText(`${k * 100} Hz`, bx - 16, baseY + 16);
+        ctx.fillStyle = '#64748b';
+        ctx.font = '9px sans-serif';
+        ctx.fillText(`(k=${k})`, bx - 11, baseY + 28);
+
+        if (amp > 0.2) {
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = 'bold 10px sans-serif';
+          ctx.fillText(`${amp.toFixed(1)} V`, bx - 13, baseY - h - 10);
+        }
+      }
+
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.15)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(20, 218); ctx.lineTo(640, 218); ctx.stroke();
+
+      const tX = 32, tW = 295, tMidY = 335;
+      ctx.fillStyle = '#fb923c';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.fillText('Señal en el Tiempo (Aquí se ve la Fase φ)', tX + 18, 238);
+
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(tX, tMidY); ctx.lineTo(tX + tW, tMidY); ctx.stroke();
+
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let i = 0; i <= 150; i++) {
+        const u = i / 150;
+        const xn = 1.5 +
+                   4.0 * Math.cos(2 * Math.PI * 2 * u + rad2) +
+                   2.5 * Math.cos(2 * Math.PI * 5 * u + rad5);
+        const px = tX + u * tW;
+        const py = tMidY - (xn / 8.5) * 72;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      for (let n = 0; n < N; n++) {
+        const u = n / N;
+        const xn = 1.5 +
+                   4.0 * Math.cos(2 * Math.PI * 2 * u + rad2) +
+                   2.5 * Math.cos(2 * Math.PI * 5 * u + rad5);
+        const px = tX + u * tW;
+        const py = tMidY - (xn / 8.5) * 72;
+
+        ctx.fillStyle = '#e0f2fe';
+        ctx.beginPath(); ctx.arc(px, py, 2.8, 0, Math.PI * 2); ctx.fill();
+      }
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '10px sans-serif';
+      ctx.fillText('Al cambiar φ₂, la onda se desplaza horizontalmente', tX + 24, 418);
+
+      const cx = 415, cy = 330, R = 60;
+      ctx.fillStyle = '#fb923c';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.fillText(`Fasor X[${kSel}] (Ángulo = φ)`, cx - 64, 238);
+
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx - R - 8, cy); ctx.lineTo(cx + R + 8, cy);
+      ctx.moveTo(cx, cy - R - 8); ctx.lineTo(cx, cy + R + 8);
+      ctx.stroke();
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = '9px sans-serif';
+      ctx.fillText('Re', cx + R + 10, cy + 3);
+      ctx.fillText('Im', cx - 5, cy - R - 10);
+
+      const sel = X[kSel];
+      const normMag = Math.min(1, sel.mag / 32);
+      if (normMag > 0.03) {
+        const vx = cx + normMag * R * Math.cos(sel.phase);
+        const vy = cy - normMag * R * Math.sin(sel.phase);
+
+        ctx.strokeStyle = '#fb923c';
+        ctx.fillStyle = '#fb923c';
+        ctx.lineWidth = 2.8;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(vx, vy); ctx.stroke();
+
+        const ang = Math.atan2(vy - cy, vx - cx);
+        ctx.beginPath();
+        ctx.moveTo(vx, vy);
+        ctx.lineTo(vx - 8 * Math.cos(ang - Math.PI / 6), vy - 8 * Math.sin(ang - Math.PI / 6));
+        ctx.lineTo(vx - 8 * Math.cos(ang + Math.PI / 6), vy - 8 * Math.sin(ang + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        ctx.fillStyle = '#64748b';
+        ctx.beginPath(); ctx.arc(cx, cy, 4, 0, Math.PI * 2); ctx.fill();
+      }
+
+      const boxX = 505, boxY = 248, boxW = 142, boxH = 158;
+      ctx.fillStyle = 'rgba(30, 41, 59, 0.65)';
+      ctx.strokeStyle = 'rgba(251, 146, 60, 0.45)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.roundRect(boxX, boxY, boxW, boxH, 8); ctx.fill(); ctx.stroke();
+
+      const freqHz = kSel * (fs / N);
+      const ampReal = kSel === 0 ? sel.mag / N : (2 * sel.mag) / N;
+      const phaseDeg = sel.mag > 0.1 ? ((sel.phase * 180) / Math.PI) : 0;
+
+      ctx.fillStyle = '#fb923c';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.fillText(`Bin k = ${kSel}`, boxX + 10, boxY + 22);
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = '10px sans-serif';
+      ctx.fillText(`Eje X: ${freqHz} Hz`, boxX + 10, boxY + 48);
+
+      ctx.fillStyle = '#2dd4bf';
+      ctx.fillText(`Eje Y: ${ampReal.toFixed(2)} V`, boxX + 10, boxY + 72);
+
+      ctx.fillStyle = '#fb923c';
+      ctx.fillText(`Fase φ: ${phaseDeg.toFixed(0)}°`, boxX + 10, boxY + 96);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '9px sans-serif';
+      ctx.fillText(`|X[${kSel}]| = ${sel.mag.toFixed(1)}`, boxX + 10, boxY + 122);
+      const tipo = kSel === 0 ? 'Nivel DC' : (ampReal > 0.2 ? 'Portadora activa' : 'Sin señal (0 V)');
+      ctx.fillText(tipo, boxX + 10, boxY + 142);
+    }
+
+    sliderK.addEventListener('input', draw);
+    sliderPh.addEventListener('input', draw);
+    draw();
+  })();
+
+  // =========================================================
+  // DIAPOSITIVA 8: DIAGRAMA ANIMADO DE ARQUITECTURA OFDM
+  // =========================================================
+  (function initSlide8OfdmArch() {
+    const canvas = document.getElementById('canvasOfdmArch');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    let tAnim = 0;
+
+    function drawArrow(x1, y1, x2, y2, col) {
+      ctx.strokeStyle = col;
+      ctx.fillStyle = col;
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+
+      const a = Math.atan2(y2 - y1, x2 - x1);
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - 8 * Math.cos(a - Math.PI / 6), y2 - 8 * Math.sin(a - Math.PI / 6));
+      ctx.lineTo(x2 - 8 * Math.cos(a + Math.PI / 6), y2 - 8 * Math.sin(a + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function render() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = 'bold 13px sans-serif';
+      ctx.fillText('1. Subportadoras en Transmisor', 16, 22);
+
+      const carriers = [
+        { k: 1, y: 74, col: '#38bdf8', lbl: 'f₁ (1 kHz) · φ₁ = 0°', ph: 0 },
+        { k: 2, y: 162, col: '#2dd4bf', lbl: 'f₂ (2 kHz) · φ₂ = 90°', ph: Math.PI / 2 },
+        { k: 3, y: 250, col: '#fb923c', lbl: 'f₃ (3 kHz) · φ₃ = 60°', ph: Math.PI / 3 }
+      ];
+
+      carriers.forEach((c) => {
+        ctx.fillStyle = c.col;
+        ctx.font = 'bold 11px sans-serif';
+        ctx.fillText(c.lbl, 20, c.y - 26);
+
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(18, c.y); ctx.lineTo(188, c.y); ctx.stroke();
+
+        ctx.strokeStyle = c.col;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let px = 0; px <= 170; px += 2) {
+          const u = px / 170;
+          const val = Math.cos(2 * Math.PI * c.k * u + c.ph - tAnim);
+          const py = c.y - val * 19;
+          if (px === 0) ctx.moveTo(18 + px, py);
+          else ctx.lineTo(18 + px, py);
+        }
+        ctx.stroke();
+
+        drawArrow(194, c.y, 230, 162, '#64748b');
+      });
+
+      ctx.fillStyle = 'rgba(30, 41, 59, 0.9)';
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(248, 162, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 17px sans-serif';
+      ctx.fillText('+', 243, 168);
+
+      drawArrow(268, 162, 300, 162, '#64748b');
+
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = 'bold 13px sans-serif';
+      ctx.fillText('2. Señal Compuesta (Aire)', 312, 22);
+
+      const chX = 308, chW = 195, chY = 162;
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+      ctx.beginPath(); ctx.moveTo(chX, chY); ctx.lineTo(chX + chW, chY); ctx.stroke();
+
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (let px = 0; px <= chW; px += 2) {
+        const u = px / chW;
+        const sumVal = (Math.cos(2 * Math.PI * 1 * u - tAnim) +
+                        Math.cos(2 * Math.PI * 2 * u + Math.PI / 2 - tAnim) +
+                        Math.cos(2 * Math.PI * 3 * u + Math.PI / 3 - tAnim)) / 2.6;
+        const py = chY - sumVal * 60;
+        if (px === 0) ctx.moveTo(chX + px, py);
+        else ctx.lineTo(chX + px, py);
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '12px sans-serif';
+      ctx.fillText('x[n] = x₁[n] + x₂[n] + x₃[n]', chX + 26, 255);
+
+      drawArrow(510, 162, 546, 162, '#2dd4bf');
+
+      ctx.fillStyle = 'rgba(13, 148, 136, 0.2)';
+      ctx.strokeStyle = '#2dd4bf';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.roundRect(552, 117, 90, 90, 10); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 21px sans-serif';
+      ctx.fillText('DFT', 576, 161);
+      ctx.fillStyle = '#2dd4bf';
+      ctx.font = '11px sans-serif';
+      ctx.fillText('Separador', 571, 182);
+
+      drawArrow(648, 162, 684, 162, '#2dd4bf');
+
+      ctx.fillStyle = '#2dd4bf';
+      ctx.font = 'bold 13px sans-serif';
+      ctx.fillText('3. Canales Separados y Fases', 720, 22);
+
+      const spX = 698, spW = 295, spBase = 152;
+      ctx.strokeStyle = '#475569';
+      ctx.beginPath(); ctx.moveTo(spX, spBase); ctx.lineTo(spX + spW, spBase); ctx.stroke();
+
+      const outBins = [
+        { k: 1, f: '1 kHz', col: '#38bdf8', h: 78 },
+        { k: 2, f: '2 kHz', col: '#2dd4bf', h: 78 },
+        { k: 3, f: '3 kHz', col: '#fb923c', h: 78 }
+      ];
+      outBins.forEach((b, idx) => {
+        const bx = spX + 55 + idx * 92;
+        ctx.strokeStyle = b.col;
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(bx, spBase); ctx.lineTo(bx, spBase - b.h); ctx.stroke();
+        ctx.fillStyle = b.col;
+        ctx.beginPath(); ctx.arc(bx, spBase - b.h, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.fillText(b.f, bx - 15, spBase + 17);
+      });
+
+      const phasors = [
+        { cx: 753, deg: '0°', rad: 0, col: '#38bdf8', bits: 'Bit 0' },
+        { cx: 845, deg: '90°', rad: Math.PI / 2, col: '#2dd4bf', bits: 'Bit 1' },
+        { cx: 937, deg: '60°', rad: Math.PI / 3, col: '#fb923c', bits: 'Bit 1' }
+      ];
+      phasors.forEach((p) => {
+        const cy = 242, R = 27;
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(p.cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(p.cx - R, cy); ctx.lineTo(p.cx + R, cy);
+        ctx.moveTo(p.cx, cy - R); ctx.lineTo(p.cx, cy + R);
+        ctx.stroke();
+
+        const vx = p.cx + R * 0.85 * Math.cos(p.rad);
+        const vy = cy - R * 0.85 * Math.sin(p.rad);
+        ctx.strokeStyle = p.col;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(p.cx, cy); ctx.lineTo(vx, vy); ctx.stroke();
+        ctx.fillStyle = p.col;
+        ctx.beginPath(); ctx.arc(vx, vy, 3.5, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = p.col;
+        ctx.font = 'bold 11px sans-serif';
+        ctx.fillText(`φ = ${p.deg}`, p.cx - 20, cy + 43);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '11px sans-serif';
+        ctx.fillText(p.bits, p.cx - 14, cy + 58);
+      });
+
+      tAnim += 0.035;
+      requestAnimationFrame(render);
+    }
+
+    render();
+  })();
+
+  // =========================================================
+  // DIAPOSITIVA 9: GRÁFICA DE SUPERPOSICIÓN SIN TEXTOS ENCIMA
+  // =========================================================
+  (function initSlide9ProbChart() {
+    const canvas = document.getElementById('canvasProbPart1');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const N = 8;
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const x0 = 28, w = 472;
+      // Cada fila tiene su título arriba y el eje bien separado abajo para que nunca choque con los picos
+      const rows = [
+        {
+          titleY: 16,
+          axisY: 62,
+          title: 'Canal 1:  2 cos(45°n)   [1000 Hz · 2 V · 0°]',
+          col: '#2dd4bf',
+          scale: 17,
+          fn: (u) => 2 * Math.cos(2 * Math.PI * 1 * u)
+        },
+        {
+          titleY: 132,
+          axisY: 188,
+          title: 'Canal 2:  4 cos(135°n + 60°)   [3000 Hz · 4 V · 60°]',
+          col: '#fb923c',
+          scale: 10.5,
+          fn: (u) => 4 * Math.cos(2 * Math.PI * 3 * u + Math.PI / 3)
+        },
+        {
+          titleY: 262,
+          axisY: 318,
+          title: 'Señal Recibida Total:  x[n] = Canal 1 + Canal 2',
+          col: '#38bdf8',
+          scale: 8.5,
+          fn: (u) => 2 * Math.cos(2 * Math.PI * 1 * u) + 4 * Math.cos(2 * Math.PI * 3 * u + Math.PI / 3)
+        }
+      ];
+
+      rows.forEach((r, idx) => {
+        // Título de la onda con espacio libre debajo
+        ctx.fillStyle = r.col;
+        ctx.font = 'bold 11.5px sans-serif';
+        ctx.fillText(r.title, x0, r.titleY);
+
+        // Eje horizontal
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(x0, r.axisY); ctx.lineTo(x0 + w, r.axisY); ctx.stroke();
+
+        // Curva continua
+        ctx.strokeStyle = r.col;
+        ctx.globalAlpha = 0.45;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        for (let i = 0; i <= 140; i++) {
+          const u = i / 140;
+          const px = x0 + 16 + u * (w - 32);
+          const py = r.axisY - r.fn(u) * r.scale;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+
+        // 8 muestras discretas
+        for (let n = 0; n < N; n++) {
+          const u = n / N;
+          const px = x0 + 16 + u * (w - 32);
+          const py = r.axisY - r.fn(u) * r.scale;
+
+          ctx.strokeStyle = r.col;
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(px, r.axisY); ctx.lineTo(px, py); ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(px, py, 3.2, 0, Math.PI * 2); ctx.fill();
+
+          if (idx === 2) {
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '10px sans-serif';
+            ctx.fillText(`n=${n}`, px - 9, r.axisY + 56);
+          }
+        }
+      });
+    }
+
+    draw();
+  })();
+
+  // =========================================================
+  // DIAPOSITIVA 11: SIMULADOR INTERACTIVO DE DEMODULACIÓN OFDM
+  // =========================================================
+  (function initSlide11OfdmSim() {
+    const btn1 = document.getElementById('btnOfdmCh1');
+    const btn2 = document.getElementById('btnOfdmCh2');
+    const sliderPh2 = document.getElementById('sliderOfdmPh2');
+    const sliderNoise = document.getElementById('sliderOfdmNoise');
+    const lblPh2 = document.getElementById('lblOfdmPh2');
+    const lblNoise = document.getElementById('lblOfdmNoise');
+    const canvas = document.getElementById('canvasOfdmSim');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+
+    const state = { ch1: true, ch2: true };
+    const N = 8;
+    const noiseProfile = [0.42, -0.68, 0.31, -0.25, 0.74, -0.51, 0.19, -0.44];
+
+    function draw() {
+      const deg2 = parseInt(sliderPh2.value, 10);
+      const rad2 = (deg2 * Math.PI) / 180;
+      const noiseAmp = parseFloat(sliderNoise.value);
+
+      lblPh2.textContent = `${deg2}°`;
+      lblNoise.textContent = `${noiseAmp.toFixed(1)} V`;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const x = [];
+      for (let n = 0; n < N; n++) {
+        let val = noiseAmp * noiseProfile[n];
+        if (state.ch1) val += 2.0 * Math.cos((2 * Math.PI * 1 * n) / N);
+        if (state.ch2) val += 4.0 * Math.cos((2 * Math.PI * 3 * n) / N + rad2);
+        x.push(val);
+      }
+
+      const X = [];
+      for (let k = 0; k <= 4; k++) {
+        let re = 0, im = 0;
+        for (let n = 0; n < N; n++) {
+          const ang = (-2 * Math.PI * k * n) / N;
+          re += x[n] * Math.cos(ang);
+          im += x[n] * Math.sin(ang);
+        }
+        const mag = Math.hypot(re, im);
+        const amp = k === 0 || k === 4 ? mag / N : (2 * mag) / N;
+        const phase = Math.atan2(im, re);
+        X.push({ re, im, mag, amp, phase });
+      }
+
+      const tX = 28, tW = 300, tMidY = 175;
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.fillText('1. Señal Recibida en Antena x[n]', tX + 45, 22);
+
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(tX, tMidY); ctx.lineTo(tX + tW, tMidY); ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      for (let i = 0; i <= 120; i++) {
+        const nCont = (i / 120) * (N - 1);
+        let val = 0;
+        if (state.ch1) val += 2.0 * Math.cos((2 * Math.PI * 1 * nCont) / N);
+        if (state.ch2) val += 4.0 * Math.cos((2 * Math.PI * 3 * nCont) / N + rad2);
+        const px = tX + 12 + (nCont / (N - 1)) * (tW - 24);
+        const py = tMidY - (val / 6.5) * 110;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      for (let n = 0; n < N; n++) {
+        const px = tX + 12 + (n / (N - 1)) * (tW - 24);
+        const py = tMidY - (x[n] / 6.5) * 110;
+
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(px, tMidY); ctx.lineTo(px, py); ctx.stroke();
+
+        ctx.fillStyle = '#e0f2fe';
+        ctx.beginPath(); ctx.arc(px, py, 4.2, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '10px sans-serif';
+        ctx.fillText(`n=${n}`, px - 9, 315);
+      }
+
+      const sX = 365, sW = 310, sBaseY = 285, maxH = 210;
+      ctx.fillStyle = '#2dd4bf';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.fillText('2. Espectro Demodulado (Amplitud A_k)', sX + 35, 22);
+
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(sX, sBaseY); ctx.lineTo(sX + sW, sBaseY); ctx.stroke();
+
+      for (let k = 0; k <= 4; k++) {
+        const bx = sX + 35 + k * 60;
+        const amp = X[k].amp;
+        const h = Math.min(maxH, (amp / 4.5) * maxH);
+
+        let col = '#475569';
+        if (k === 1 && state.ch1) col = '#38bdf8';
+        if (k === 3 && state.ch2) col = '#fb923c';
+
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 4.5;
+        ctx.beginPath(); ctx.moveTo(bx, sBaseY); ctx.lineTo(bx, sBaseY - Math.max(4, h)); ctx.stroke();
+
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.arc(bx, sBaseY - Math.max(4, h), 5, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.fillText(`${k} kHz`, bx - 15, sBaseY + 18);
+        ctx.fillStyle = '#64748b';
+        ctx.font = '9px sans-serif';
+        ctx.fillText(`(k=${k})`, bx - 11, sBaseY + 32);
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 10px sans-serif';
+        ctx.fillText(`${amp.toFixed(2)}V`, bx - 15, sBaseY - h - 10);
+      }
+
+      const rX = 710, rW = 285;
+      ctx.fillStyle = '#fb923c';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.fillText('3. Constelación de Fases Extraídas', rX + 32, 22);
+
+      const c1 = X[1];
+      drawConstellationBox(rX + 10, 38, rW - 20, 142, 'Canal 1 · f₁ = 1 kHz (k = 1)', c1, '#38bdf8', state.ch1);
+
+      const c2 = X[3];
+      drawConstellationBox(rX + 10, 194, rW - 20, 142, 'Canal 2 · f₂ = 3 kHz (k = 3)', c2, '#fb923c', state.ch2);
+    }
+
+    function drawConstellationBox(x, y, w, h, title, binData, col, active) {
+      ctx.fillStyle = 'rgba(30, 41, 59, 0.55)';
+      ctx.strokeStyle = active ? col : 'rgba(148, 163, 184, 0.2)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.roundRect(x, y, w, h, 8); ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = active ? col : '#64748b';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.fillText(title, x + 12, y + 19);
+
+      const cx = x + 65, cy = y + 82, R = 40;
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx - R - 5, cy); ctx.lineTo(cx + R + 5, cy);
+      ctx.moveTo(cx, cy - R - 5); ctx.lineTo(cx, cy + R + 5);
+      ctx.stroke();
+
+      const norm = Math.min(1, binData.amp / 4.2);
+      if (norm > 0.08) {
+        const vx = cx + norm * R * Math.cos(binData.phase);
+        const vy = cy - norm * R * Math.sin(binData.phase);
+        ctx.strokeStyle = col;
+        ctx.fillStyle = col;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(vx, vy); ctx.stroke();
+
+        ctx.beginPath(); ctx.arc(vx, vy, 4, 0, Math.PI * 2); ctx.fill();
+      }
+
+      const deg = binData.amp > 0.25 ? ((binData.phase * 180) / Math.PI) : 0;
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '11px sans-serif';
+      ctx.fillText(`Amplitud: ${binData.amp.toFixed(2)} V`, x + 132, y + 54);
+      ctx.fillStyle = col;
+      ctx.font = 'bold 11px sans-serif';
+      ctx.fillText(`Fase φ: ${deg.toFixed(1)}°`, x + 132, y + 78);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '10px sans-serif';
+      ctx.fillText(`|X[k]| = ${binData.mag.toFixed(1)}`, x + 132, y + 100);
+      ctx.fillText(binData.amp > 0.5 ? 'Estado: Portadora OK' : 'Estado: Apagada', x + 132, y + 120);
+    }
+
+    btn1.addEventListener('click', () => {
+      state.ch1 = !state.ch1;
+      btn1.classList.toggle('active');
+      draw();
+    });
+    btn2.addEventListener('click', () => {
+      state.ch2 = !state.ch2;
+      btn2.classList.toggle('active');
+      draw();
+    });
+    sliderPh2.addEventListener('input', draw);
+    sliderNoise.addEventListener('input', draw);
+    draw();
+  })();
+</script>
+
+</body>
+</html>
